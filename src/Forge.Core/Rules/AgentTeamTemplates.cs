@@ -16,6 +16,9 @@ public static class AgentTeamTemplates
 {
     public const string Folder = ".claude/agents";
 
+    /// <summary>All tools of the Forge MCP server. The server must be registered with the name "forge".</summary>
+    public const string ForgeTools = "mcp__forge__*";
+
     public static IReadOnlyList<AgentRole> Roles(Project project)
     {
         var id = project.Id;
@@ -96,7 +99,7 @@ public static class AgentTeamTemplates
                 .AppendLine("---")
                 .AppendLine($"name: {role.Name}")
                 .AppendLine($"description: {role.Description}")
-                .AppendLine($"tools: {role.Tools}")
+                .AppendLine($"tools: {role.Tools}, {ForgeTools}")
                 .AppendLine("---")
                 .AppendLine()
                 .AppendLine($"You are the {role.Title} of the '{project.Name}' team, coordinated by Forge (MCP server 'forge').")

@@ -21,6 +21,7 @@ public class AgentTeamTests
             Assert.StartsWith("---\nname: ", f.Content.Replace("\r\n", "\n"));
             Assert.Contains("description: ", f.Content);
             Assert.Contains("tools: ", f.Content);
+            Assert.Contains("mcp__forge__*", f.Content); // without it, a subagent with a tools list cannot call Forge
         });
     }
 

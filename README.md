@@ -54,7 +54,7 @@ Endpoint: `http://localhost:5080/mcp` (Streamable HTTP).
   ```json
   { "mcpServers": { "forge": { "url": "http://localhost:5080/mcp" } } }
   ```
-- **Claude Code** — `claude mcp add --transport http forge http://localhost:5080/mcp`
+- **Claude Code** — `claude mcp add --transport http forge http://localhost:5080/mcp` (keep the name `forge`: the generated agents allow `mcp__forge__*`). Prompts appear as `/mcp__forge__run_agent_team 1`.
 
 Tools: `list_projects`, `analyze_repo`, `get_analysis`, `query_code_graph`, `generate_context`, `get_next_task`, `list_tickets`, `update_task_status`, `get_lifecycle_status`, `run_review`. Prompts: `run_agent_team`, `load_skill`, `start_ticket`.
 
