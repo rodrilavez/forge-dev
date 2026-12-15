@@ -34,7 +34,9 @@ export function Connect({ project }: { project: ProjectDetail }) {
           <span className="faint">Cursor: add this to <code>.cursor/mcp.json</code> (or Settings → MCP). Claude Code: <code>claude mcp add --transport http forge {endpoint}</code></span>
           <pre className="file" style={{ borderRadius: 10 }}>{cursorConfig}</pre>
           <h3>Prompts</h3>
-          <div className="faint"><code>load_skill</code> — loads a skill checklist from Forge (nothing to install). <code>start_ticket</code> — professional workflow for the next ticket.</div>
+          <div className="faint"><code>run_agent_team</code> — runs the next ticket through the agent team (architect → developer → QA → security → code review). <code>load_skill</code> — loads a skill checklist. <code>start_ticket</code> — solo workflow for the next ticket.</div>
+          <h3>Agent team</h3>
+          <div className="faint">Applying the context files writes 6 subagents to <code>.claude/agents/</code> in your repo (read by Cursor and Claude Code): product-manager, architect, developer, qa-engineer, security-reviewer, code-reviewer. The developer writes code only in Autopilot; in Guided it mentors. Re-apply after changing the mode. Only a human moves a ticket to Done.</div>
           <div className="row" style={{ gap: 6 }}>{skills.data?.map(s => <span key={s.name} className="badge">{s.name}</span>)}</div>
         </div>
 

@@ -86,8 +86,14 @@ As a team lead, I add members with their skills (Backend, Frontend, QA, Security
 ### US-13 MCP access
 From Claude or Cursor connected to `http://localhost:5080/mcp`, a user can: list projects, analyze, read the analysis, query the code graph, preview/apply context, get the next task, change a ticket's status, check the lifecycle, run a review, and load any skill as a prompt.
 
+### US-14 Agent team
+As a developer, I want a team of AI agents with clear roles that follows the lifecycle.
+- Applying the context writes six subagent files to `.claude/agents/` (product-manager, architect, developer, qa-engineer, security-reviewer, code-reviewer), readable by Cursor and Claude Code.
+- In Autopilot the developer agent may edit files; in Guided and Manual it cannot (it mentors or only answers questions). Reviewer agents never edit code.
+- The `run_agent_team` MCP prompt runs one ticket: plan → implement/guide → test → security review → InReview. Agents never move a ticket to Done.
+
 ## 5. Out of scope (MVP)
-Cloud deployment, authentication, real Jira sync, autonomous multi-agent execution, multi-provider model routing, cloning from URL.
+Cloud deployment, authentication, real Jira sync, server-side autonomous agents (Forge executing agents itself), multi-provider model routing, cloning from URL.
 
 ## 6. Demo success criteria
 In 5 minutes: register an old unfinished repo → analysis shows real problems (no tests, a leaked password) → code graph shows the central file → context files are written → tickets appear on the sprint board with automatic reviewers → Claude/Cursor asks Forge "what should I do next?" through MCP and gets a mode-aware answer.

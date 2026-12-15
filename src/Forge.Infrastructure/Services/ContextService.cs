@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Forge.Infrastructure.Services;
 
-/// <summary>Generates CLAUDE.md, spec, architecture and tasks for the target repository.</summary>
+/// <summary>Generates CLAUDE.md, spec, architecture, tasks and the agent team (.claude/agents) for the target repository.</summary>
 public class ContextService(
     ForgeDbContext db,
     ProjectService projects,
@@ -42,6 +42,7 @@ public class ContextService(
         }
 
         var files = ContextTemplates.Build(project, report, central, backlog, specDraft);
+        files.AddRange(AgentTeamTemplates.Files(project)); // the agent team the coding tool will run
         var created = 0;
 
         if (apply)

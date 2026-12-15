@@ -1,5 +1,7 @@
 using System.ComponentModel;
+using Forge.Core.Rules;
 using Forge.Infrastructure.Contracts;
+using Forge.Infrastructure.Services;
 using Forge.Infrastructure.Skills;
 using ModelContextProtocol.Server;
 
@@ -35,4 +37,20 @@ public static class ForgePrompts
         4. Propose a short plan and wait for approval. Then work in small steps with tests.
         5. When done, call update_task_status to move the ticket to InReview and run_review with mode 'host'.
         """;
+
+    [McpServerPrompt(Name = "run_agent_team"), Description(
+        "Run the next ticket through the Forge agent team (architect → developer → QA → security → code review), " +
+        "respecting the project's build mode. Requires the context files to be applied so .claude/agents exists.")]
+    public static async Task<string> RunAgentTeam(ProjectService projects, [Description("Project id")] int projectId)
+    {
+        try
+        {
+            var project = await projects.FindAsync(projectId);
+            return AgentTeamTemplates.Orchestration(project);
+        }
+        catch (NotFoundException ex)
+        {
+            return ex.Message;
+        }
+    }
 }

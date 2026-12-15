@@ -91,7 +91,10 @@ public static class ContextTemplates
         sb.AppendLine("- Spec first: read `docs/spec.md` and the ticket's acceptance criteria before writing code.");
         sb.AppendLine("- One ticket at a time from `docs/tasks.md`; small diffs; conventional commits.");
         sb.AppendLine("- Every change ships with tests. Never commit secrets.");
-        sb.AppendLine("- When unsure, ask the human instead of guessing.");
+        sb.AppendLine("- When unsure, ask the human instead of guessing.").AppendLine();
+        sb.AppendLine("## Agent team");
+        sb.AppendLine("Subagents live in `.claude/agents/`: product-manager, architect, developer, qa-engineer, security-reviewer, code-reviewer.");
+        sb.AppendLine("They coordinate through the Forge MCP server (tickets, code graph, reviews, gates). Only humans move tickets to Done.");
         return sb.ToString();
     }
 

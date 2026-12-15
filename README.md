@@ -24,6 +24,7 @@ Claude/Cursor ──MCP /mcp───┘                                  │
 | Build modes | Autopilot (agents code, you review), Guided (you code, AI explains first), Manual. Next-task guidance adapts to the mode. |
 | Team & reviews | Members with skills. Moving a ticket to review assigns the reviewer: required skill → not the author → fewest open reviews → alphabetical. |
 | Sprint board | Sprints, Kanban by status, ticket workflow enforced (Todo → InProgress → InReview → Done). |
+| Agent team | Applying the context writes 6 subagents to `.claude/agents/` (Cursor and Claude Code run them): product-manager, architect, developer, qa-engineer, security-reviewer, code-reviewer. The `run_agent_team` MCP prompt runs one ticket through them. The developer writes code only in Autopilot; humans approve Done. |
 | Skills | Markdown checklists in `skills/` (security, qa, design, backend, architecture), served over MCP as prompts — nothing to install on the client. |
 | Token accounting | Every LLM call logged (tokens, duration); identical prompts answered from a SHA-256 cache. |
 
@@ -55,7 +56,13 @@ Endpoint: `http://localhost:5080/mcp` (Streamable HTTP).
   ```
 - **Claude Code** — `claude mcp add --transport http forge http://localhost:5080/mcp`
 
-Tools: `list_projects`, `analyze_repo`, `get_analysis`, `query_code_graph`, `generate_context`, `get_next_task`, `list_tickets`, `update_task_status`, `get_lifecycle_status`, `run_review`. Prompts: `load_skill`, `start_ticket`.
+Tools: `list_projects`, `analyze_repo`, `get_analysis`, `query_code_graph`, `generate_context`, `get_next_task`, `list_tickets`, `update_task_status`, `get_lifecycle_status`, `run_review`. Prompts: `run_agent_team`, `load_skill`, `start_ticket`.
+
+### Run the agent team
+1. Apply the context files (web → Context files → Apply). This writes `.claude/agents/*.md` into your repo.
+2. Open the repo in Cursor (or Claude Code) with the Forge MCP server connected.
+3. Use the `run_agent_team` prompt (or ask: *"Run the next Forge ticket for project 1 with the agent team"*).
+4. The lead agent plans with the architect, implements with the developer (Autopilot) or guides you (Guided), tests with QA, reviews, and moves the ticket to InReview. You approve it.
 
 ## Optional: server-side LLM
 
@@ -95,4 +102,4 @@ web/                       React + TypeScript (Vite)
 - Azure: Azure SQL, Azure Service Bus for the analysis queue, API Management in front, Entra ID auth.
 - Model router with per-project token budgets across approved providers.
 - AST-based parsing (Roslyn for C#) and importing Graphify graphs generated in CI.
-- Agent team (Product, Architect, Developer, QA, Security, Design) as MCP prompts per role.
+- Server-side autonomous agents (Forge running the team itself through the LLM API, in an isolated branch).

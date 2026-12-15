@@ -11,7 +11,7 @@ Start from a clean state: `rm -rf data/ && dotnet run --project src/Forge.Api`, 
 | 2:30 | Lifecycle | "Discovery gate passed automatically." | Advance to Spec. |
 | 2:45 | Context files | "Forge writes CLAUDE.md, spec, architecture and tasks into the repo, and the backlog from the findings." | Apply; show CLAUDE.md tab. |
 | 3:15 | Sprint board | "Tickets are on the board. When I request review, Forge picks the reviewer: right skill, not the author, least loaded." | Start T-1 → Request review → show "Ana García". Open Checklist. |
-| 4:00 | Cursor / Claude | "Same brain, second door: MCP." | Ask: "Using Forge, what should I work on next in project 1?" → `get_next_task`. Then "Which files depend on Database.java?" → `query_code_graph`. |
+| 4:00 | Cursor / Claude | "Same brain, second door: MCP. And the agent team Forge generated lives in the repo." | Show `.claude/agents/`. Run the `run_agent_team` prompt: the lead calls `get_next_task`, the architect uses `query_code_graph`, and the ticket ends in InReview with a reviewer assigned. |
 | 4:40 | MCP & tokens | "Every LLM call is logged and cached. Roadmap: Jira, Azure, model router with budgets." | |
 
 Backup if MCP client is not available: run the `curl` from `docs/runbook.md` showing `tools/list` and a `tools/call`.
