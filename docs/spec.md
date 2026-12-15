@@ -92,6 +92,22 @@ As a developer, I want a team of AI agents with clear roles that follows the lif
 - In Autopilot the developer agent may edit files; in Guided and Manual it cannot (it mentors or only answers questions). Reviewer agents never edit code.
 - The `run_agent_team` MCP prompt runs one ticket: plan → implement/guide → test → security review → InReview. Agents never move a ticket to Done.
 
+### US-15 Guided flow and theme
+- The web app shows the workflow as steps (Intake, Analysis, Context, Gates, Sprint) with the active step's screen below and Back/Next buttons; a project opens on its first unfinished step.
+- The user can switch between light and dark themes; the choice is remembered in the browser.
+
+### US-16 AI-assisted intake
+- "Suggest from the repo" reads the README, manifests, languages, central files and findings and fills the intake form for review; nothing is saved until the user saves.
+- With an LLM configured the suggestion comes from the model (JSON answer); if it is missing or unusable, rules are used and the source is shown.
+
+### US-17 Automatic setup
+- One action runs analysis, intake (suggested if empty), context + agent team + backlog, Sprint 1 with the Build tickets, and advances phases while gates pass.
+- Manual review gates are ticked only when the user explicitly approves them in that action; otherwise the run stops and lists the pending reviews.
+
+### US-18 Project chat
+- Each project has a chat with the AI. Answers are grounded in Forge's facts about the project; history is stored per project and can be cleared.
+- Without a server LLM, the chat explains how to configure it and stores nothing.
+
 ## 5. Out of scope (MVP)
 Cloud deployment, authentication, real Jira sync, server-side autonomous agents (Forge executing agents itself), multi-provider model routing, cloning from URL.
 

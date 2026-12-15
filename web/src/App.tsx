@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import { AutoSetup } from './components/AutoSetup'
+import { StepFooter, Stepper, STEPS, stepStatus, type StepId } from './components/Stepper'
 import { ErrorAlert, useAction, useLoad } from './components/ui'
 import { Analysis } from './views/Analysis'
 import { Board } from './views/Board'
+import { Chat } from './views/Chat'
 import { Connect } from './views/Connect'
 import { Context } from './views/Context'
 import { Overview } from './views/Overview'
@@ -10,24 +13,39 @@ import { Setup } from './views/Setup'
 import { Team } from './views/Team'
 import type { ProjectDetail } from './types'
 
-type View = 'overview' | 'analysis' | 'setup' | 'context' | 'board' | 'team' | 'connect'
+type ToolId = 'chat' | 'team' | 'connect'
+type View = StepId | ToolId
+type Theme = 'dark' | 'light'
 
-const VIEWS: { id: View; label: string; hint: string }[] = [
-  { id: 'overview', label: 'Lifecycle', hint: 'gates' },
-  { id: 'setup', label: 'Intake & mode', hint: 'Discovery' },
-  { id: 'analysis', label: 'Analysis', hint: 'Discovery' },
-  { id: 'context', label: 'Context files', hint: 'Spec' },
-  { id: 'board', label: 'Sprint board', hint: 'Build' },
+const TOOLS: { id: ToolId; label: string; hint: string }[] = [
+  { id: 'chat', label: 'Project chat', hint: 'AI' },
   { id: 'team', label: 'Team', hint: 'reviews' },
   { id: 'connect', label: 'MCP & tokens', hint: 'agents' },
 ]
+
+const isStep = (v: View): v is StepId => STEPS.some(s => s.id === v)
+
+function initialTheme(): Theme {
+  try {
+    const saved = localStorage.getItem('forge-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch { /* storage unavailable */ }
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+}
 
 export default function App() {
   const projects = useLoad(() => api.projects(), [])
   const [projectId, setProjectId] = useState<number | null>(null)
   const [project, setProject] = useState<ProjectDetail | null>(null)
-  const [view, setView] = useState<View>('overview')
+  const [view, setView] = useState<View>('setup')
   const [adding, setAdding] = useState(false)
+  const [autoOpen, setAutoOpen] = useState(false)
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('forge-theme', theme) } catch { /* storage unavailable */ }
+  }, [theme])
 
   useEffect(() => {
     if (projectId === null && projects.data?.length) setProjectId(projects.data[0].id)
@@ -35,17 +53,27 @@ export default function App() {
 
   const refreshProject = async () => {
     if (projectId === null) return
-    setProject(await api.project(projectId))
+    const p = await api.project(projectId)
+    setProject(p)
     void projects.reload()
+    return p
   }
 
-  useEffect(() => { void refreshProject() }, [projectId]) // eslint-disable-line react-hooks/exhaustive-deps
+  // When a project opens, land on the first step that is not done yet.
+  useEffect(() => {
+    void (async () => {
+      const p = await refreshProject()
+      if (!p) return
+      const status = stepStatus(p)
+      setView(STEPS.find(s => !status[s.id].done)?.id ?? 'board')
+    })()
+  }, [projectId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C9CFF" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M4 20h16M6 16l6-12 6 12M9 11h6" />
           </svg>
           <div>Forge<small>AI Engineering Hub</small></div>
@@ -54,7 +82,8 @@ export default function App() {
         <div>
           <div className="nav-label">Project</div>
           <select aria-label="Project" style={{ width: '100%' }} value={projectId ?? ''}
-                  onChange={e => { setProjectId(Number(e.target.value)); setView('overview') }}>
+                  onChange={e => setProjectId(Number(e.target.value))}>
+            {projects.data?.length === 0 && <option value="">No projects yet</option>}
             {projects.data?.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <button className="btn small" style={{ marginTop: 8, width: '100%' }} onClick={() => setAdding(!adding)}>
@@ -65,35 +94,67 @@ export default function App() {
           )}
         </div>
 
-        <nav className="nav" aria-label="Workflow">
-          <div className="nav-label">Workflow</div>
-          {VIEWS.map(v => (
-            <button key={v.id} className={view === v.id ? 'active' : ''} aria-current={view === v.id ? 'page' : undefined}
-                    onClick={() => setView(v.id)}>
-              {v.label}<span className="hint">{v.hint}</span>
+        <nav className="nav" aria-label="Tools">
+          <div className="nav-label">Tools</div>
+          {TOOLS.map(t => (
+            <button key={t.id} className={view === t.id ? 'active' : ''} aria-current={view === t.id ? 'page' : undefined}
+                    onClick={() => setView(t.id)}>
+              {t.label}<span className="hint">{t.hint}</span>
             </button>
           ))}
         </nav>
 
-        {project && (
-          <div className="card" style={{ marginTop: 'auto', fontSize: 13, lineHeight: 1.6 }}>
-            <div>Phase: <strong style={{ color: 'var(--accent-soft)' }}>{project.phase}</strong></div>
-            <div>Mode: <strong style={{ color: 'var(--warm)' }}>{project.mode}</strong></div>
-            <div className="faint">{project.ticketCount} tickets</div>
+        <div style={{ marginTop: 'auto' }} className="stack">
+          {project && (
+            <div className="card" style={{ fontSize: 13, lineHeight: 1.6, padding: 14 }}>
+              <div>Phase: <strong style={{ color: 'var(--accent-soft)' }}>{project.phase}</strong></div>
+              <div>Mode: <strong style={{ color: 'var(--warm)' }}>{project.mode}</strong></div>
+              <div className="faint">{project.ticketCount} tickets · {project.llmConfigured ? 'LLM connected' : 'no server LLM'}</div>
+            </div>
+          )}
+          <div className="theme-toggle" role="group" aria-label="Theme">
+            <button className={theme === 'light' ? 'active' : ''} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>Light</button>
+            <button className={theme === 'dark' ? 'active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Dark</button>
           </div>
-        )}
+        </div>
       </aside>
 
       <main className="main">
         <ErrorAlert message={projects.error} />
-        {!project && !projects.error && <div className="empty">Loading…</div>}
-        {project && view === 'overview' && <Overview project={project} onChanged={refreshProject} />}
+        {projects.data?.length === 0 && (
+          <div className="empty">Connect your first repository with “+ Connect a repository” in the sidebar.</div>
+        )}
+
+        {project && (
+          <>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <div>
+                <div className="eyebrow">Project</div>
+                <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>{project.name}</div>
+              </div>
+              <button className="btn primary" onClick={() => setAutoOpen(true)} title="Run every step up to a planned sprint">
+                Automatic setup
+              </button>
+            </div>
+            <Stepper project={project} active={isStep(view) ? view : ('' as StepId)} onSelect={setView} />
+          </>
+        )}
+
         {project && view === 'setup' && <Setup project={project} onChanged={refreshProject} />}
         {project && view === 'analysis' && <Analysis project={project} onChanged={refreshProject} />}
         {project && view === 'context' && <Context project={project} onChanged={refreshProject} />}
+        {project && view === 'overview' && <Overview project={project} onChanged={refreshProject} />}
         {project && view === 'board' && <Board project={project} onChanged={refreshProject} />}
+        {project && view === 'chat' && <Chat project={project} />}
         {project && view === 'team' && <Team project={project} />}
         {project && view === 'connect' && <Connect project={project} />}
+
+        {project && isStep(view) && <StepFooter active={view} onSelect={setView} />}
+
+        {project && autoOpen && (
+          <AutoSetup project={project} onClose={() => { setAutoOpen(false); void refreshProject() }}
+                     onDone={reachedBuild => { setAutoOpen(false); void refreshProject(); setView(reachedBuild ? 'board' : 'overview') }} />
+        )}
       </main>
     </div>
   )
@@ -113,7 +174,7 @@ function AddProject({ onCreated }: { onCreated: (id: number) => void }) {
     <div className="stack" style={{ marginTop: 10 }}>
       <ErrorAlert message={action.error} />
       <label className="field">Name<input value={name} onChange={e => setName(e.target.value)} /></label>
-      <label className="field">Local folder path<input value={path} placeholder="/path/to/repo" onChange={e => setPath(e.target.value)} /></label>
+      <label className="field">Local folder path<input value={path} placeholder="/Users/you/dev/my-repo" onChange={e => setPath(e.target.value)} /></label>
       <button className="btn primary small" onClick={create} disabled={action.busy || !name.trim() || !path.trim()}>Register</button>
     </div>
   )

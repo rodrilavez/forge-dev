@@ -19,6 +19,7 @@ const MODES: { mode: BuildMode; who: string; desc: string }[] = [
 export function Setup({ project, onChanged }: { project: ProjectDetail; onChanged: () => void }) {
   const [intake, setIntake] = useState<Intake>(project.intake)
   const [saved, setSaved] = useState(false)
+  const [suggestion, setSuggestion] = useState<{ source: string; note: string } | null>(null)
   const action = useAction()
 
   useEffect(() => setIntake(project.intake), [project.id, project.intake])
@@ -26,6 +27,20 @@ export function Setup({ project, onChanged }: { project: ProjectDetail; onChange
   const save = async () => {
     setSaved(false)
     if (await action.run(() => api.saveIntake(project.id, intake))) { setSaved(true); onChanged() }
+  }
+
+  // The AI (or rules, without an LLM) reads the repo and proposes answers; the human reviews and saves.
+  const suggest = async () => {
+    setSaved(false)
+    const r = await action.run(() => api.suggestIntake(project.id))
+    if (!r) return
+    setIntake({
+      audience: r.intake.audience ?? intake.audience,
+      coreJob: r.intake.coreJob ?? intake.coreJob,
+      outOfScope: r.intake.outOfScope ?? intake.outOfScope,
+      targetStack: r.intake.targetStack ?? intake.targetStack,
+    })
+    setSuggestion({ source: r.source, note: r.note })
   }
 
   const setMode = async (mode: BuildMode) => {
@@ -40,7 +55,18 @@ export function Setup({ project, onChanged }: { project: ProjectDetail; onChange
       <ErrorAlert message={action.error} />
 
       <div className="card stack" style={{ maxWidth: 760 }}>
-        <h2>Intake</h2>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h2 style={{ margin: 0 }}>Intake</h2>
+          <button className="btn" onClick={suggest} disabled={action.busy}>
+            {action.busy ? 'Reading the repository…' : project.llmConfigured ? 'Suggest with AI from the repo' : 'Suggest from the repo'}
+          </button>
+        </div>
+        {suggestion && (
+          <div className="alert info" role="status">
+            <span className={`badge ${suggestion.source === 'llm' ? 'good' : ''}`} style={{ marginRight: 8 }}>{suggestion.source === 'llm' ? 'AI' : 'Rules'}</span>
+            {suggestion.note}
+          </div>
+        )}
         {QUESTIONS.map(q => (
           <label key={q.key} className="field">
             {q.label}

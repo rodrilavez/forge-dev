@@ -29,6 +29,36 @@ export interface ProjectDetail extends ProjectSummary {
   intake: Intake
   hasAnalysis: boolean
   ticketCount: number
+  hasIntake: boolean
+  contextGenerated: boolean
+  sprintCount: number
+  llmConfigured: boolean
+}
+
+export interface IntakeSuggestion {
+  intake: Intake
+  source: 'llm' | 'rules'
+  note: string
+}
+
+export interface AutoSetupResult {
+  steps: { name: string; status: 'done' | 'skipped' | 'waiting'; detail: string }[]
+  phase: Phase
+  pending: string[]
+}
+
+export interface ChatMessage {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+  createdAt: string
+}
+
+export interface ChatReply {
+  configured: boolean
+  user: ChatMessage | null
+  assistant: ChatMessage | null
+  notice: string | null
 }
 
 export interface AnalysisJob {

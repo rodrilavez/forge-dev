@@ -22,8 +22,8 @@ export function Overview({ project, onChanged }: { project: ProjectDetail; onCha
 
   return (
     <>
-      <PageHead eyebrow="Lifecycle" title={project.name}>
-        <span className="mono">{project.repoPath}</span>
+      <PageHead eyebrow="Lifecycle" title="Gates">
+        Each phase advances only when its checklist is done. Repo: <span className="mono">{project.repoPath}</span>
       </PageHead>
 
       <div className="phases" aria-label="Lifecycle phases">

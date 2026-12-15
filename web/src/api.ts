@@ -1,5 +1,5 @@
 import type {
-  AnalysisJob, AnalysisReport, Board, BuildMode, CodeGraphView, ContextResult, Intake, Lifecycle, NextTask,
+  AnalysisJob, AnalysisReport, AutoSetupResult, ChatMessage, ChatReply, IntakeSuggestion, Board, BuildMode, CodeGraphView, ContextResult, Intake, Lifecycle, NextTask,
   ProjectDetail, ProjectSummary, ReviewResult, SkillArea, Sprint, TeamMember, Ticket, TicketStatus, Usage, Phase,
 } from './types'
 
@@ -40,6 +40,11 @@ export const api = {
   createProject: (name: string, repoPath: string) => post<ProjectDetail>('/projects', { name, repoPath }),
   saveIntake: (id: number, intake: Intake) => put<ProjectDetail>(`/projects/${id}/intake`, intake),
   setMode: (id: number, mode: BuildMode) => put<ProjectDetail>(`/projects/${id}/mode`, { mode }),
+  suggestIntake: (id: number) => post<IntakeSuggestion>(`/projects/${id}/intake/suggest`),
+  autoSetup: (id: number, approveReviews: boolean) => post<AutoSetupResult>(`/projects/${id}/auto-setup?approveReviews=${approveReviews}`),
+  chatHistory: (id: number) => get<ChatMessage[]>(`/projects/${id}/chat`),
+  chatSend: (id: number, message: string) => post<ChatReply>(`/projects/${id}/chat`, { message }),
+  chatClear: (id: number) => request<void>('DELETE', `/projects/${id}/chat`),
 
   queueAnalysis: (id: number) => post<AnalysisJob>(`/projects/${id}/analysis`),
   job: (jobId: string) => get<AnalysisJob>(`/analysis-jobs/${jobId}`),
