@@ -1,0 +1,14 @@
+bin/
+obj/
+data/
+node_modules/
+web/dist/
+src/Forge.Api/wwwroot/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.vscode/
+.idea/
+*.user
+appsettings.Local.json
