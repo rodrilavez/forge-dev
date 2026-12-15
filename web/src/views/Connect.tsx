@@ -8,6 +8,8 @@ const TOOLS: [string, string][] = [
   ['get_analysis', 'Latest report without re-running'],
   ['query_code_graph', 'Central files, or one file’s neighbors (token saver)'],
   ['generate_context', 'Preview or write CLAUDE.md, spec, architecture, tasks'],
+  ['save_intake', 'Save the intake answers the human gives'],
+  ['advance_phase', 'Advance the lifecycle if the gate passes'],
   ['get_next_task', 'Next ticket with mode-aware guidance'],
   ['list_tickets', 'All tickets with status and reviewer'],
   ['update_task_status', 'Move a ticket; InReview assigns a reviewer'],

@@ -64,6 +64,25 @@ public static class ForgeTools
         CancellationToken ct = default) =>
         Run(async () => apply ? await context.ApplyAsync(projectId, ct) : await context.PreviewAsync(projectId, ct));
 
+    [McpServerTool(Name = "save_intake"), Description(
+        "Save the project's intake answers (who it is for, the one core job, what is out of scope, target stack). " +
+        "Ask the human for the answers first; never invent them. Completes the 'Intake answered' gate item.")]
+    public static Task<string> SaveIntake(
+        ProjectService projects,
+        [Description("Project id")] int projectId,
+        [Description("Who the product is for")] string audience,
+        [Description("The one job it must do well")] string coreJob,
+        [Description("What is out of scope for now")] string outOfScope,
+        [Description("Target stack, e.g. React + ASP.NET Core + SQL")] string targetStack,
+        CancellationToken ct) =>
+        Run(() => projects.SaveIntakeAsync(projectId, new IntakeDto(audience, coreJob, outOfScope, targetStack), ct));
+
+    [McpServerTool(Name = "advance_phase"), Description(
+        "Move the project to the next lifecycle phase. Only succeeds when every gate item of the current phase is done; " +
+        "otherwise returns the pending items. Manual gate items are ticked by humans in the Forge web app.")]
+    public static Task<string> AdvancePhase(LifecycleService lifecycle, [Description("Project id")] int projectId, CancellationToken ct) =>
+        Run(() => lifecycle.AdvanceAsync(projectId, ct));
+
     [McpServerTool(Name = "get_next_task", ReadOnly = true), Description("Get the next ticket to work on in the current phase, with instructions adapted to the build mode (Autopilot, Guided, Manual).")]
     public static Task<string> GetNextTask(TicketService tickets, [Description("Project id")] int projectId, CancellationToken ct) =>
         Run(() => tickets.NextAsync(projectId, ct));
