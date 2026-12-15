@@ -24,6 +24,16 @@ dotnet run --project src/Forge.Api
 ```
 The database, demo project, team and sprint are recreated and the sample repo is copied again.
 
+## Start clean (real use, no demo data)
+The demo project, team and sprint are created only when `Forge:SeedDemo` is true (default, handy for presentations). For real use:
+```bash
+rm -rf data/                                            # removes the demo database (your repos are untouched)
+dotnet user-secrets --project src/Forge.Api set "Forge:SeedDemo" "false"
+dotnet run --project src/Forge.Api
+```
+Then register your repository by its absolute path, add yourself in **Team**, and create a sprint on the board.
+Before **Apply** in Context files, commit or create a branch in your repository: Forge writes `CLAUDE.md` and `docs/*.md` into it.
+
 ## Connect an MCP client
 - Cursor: `.cursor/mcp.json` → `{ "mcpServers": { "forge": { "url": "http://localhost:5080/mcp" } } }`
 - Claude Code: `claude mcp add --transport http forge http://localhost:5080/mcp`

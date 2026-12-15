@@ -7,15 +7,15 @@ using Microsoft.Extensions.Logging;
 namespace Forge.Infrastructure.Data;
 
 /// <summary>
-/// Creates the database and, on first run, a demo project with a team and a sprint.
+/// Creates the database and, on first run (when Forge:SeedDemo is true), a demo project with a team and a sprint.
 /// The sample repo is copied to a working folder so the demo never modifies the original in /samples.
 /// </summary>
 public class DemoSeeder(ForgeDbContext db, ILogger<DemoSeeder> logger)
 {
-    public async Task SeedAsync(string samplePath, string workFolder, CancellationToken ct = default)
+    public async Task SeedAsync(string samplePath, string workFolder, bool seedDemo, CancellationToken ct = default)
     {
         await db.Database.EnsureCreatedAsync(ct);
-        if (await db.Projects.AnyAsync(ct) || !Directory.Exists(samplePath)) return;
+        if (!seedDemo || await db.Projects.AnyAsync(ct) || !Directory.Exists(samplePath)) return;
 
         var target = Path.Combine(workFolder, Path.GetFileName(samplePath.TrimEnd('/', '\\')));
         CopyDirectory(samplePath, target);

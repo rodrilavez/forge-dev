@@ -47,7 +47,8 @@ using (var scope = app.Services.CreateScope())
     var seeder = scope.ServiceProvider.GetRequiredService<DemoSeeder>();
     await seeder.SeedAsync(
         Path.Combine(repoRoot, app.Configuration["Forge:SamplePath"] ?? "samples/uni-library-system"),
-        Path.Combine(repoRoot, app.Configuration["Forge:WorkFolder"] ?? "data/repos"));
+        Path.Combine(repoRoot, app.Configuration["Forge:WorkFolder"] ?? "data/repos"),
+        app.Configuration.GetValue("Forge:SeedDemo", true));
 }
 
 app.Run();
