@@ -1,0 +1,463 @@
+openapi: 3.1.0
+info:
+  title: Forge API
+  version: 1.0.0
+  description: >
+    Contract for the Forge REST API. Written before the implementation (contract-first).
+    The running API also publishes its generated document at /openapi/v1.json for comparison.
+servers:
+  - url: http://localhost:5080
+tags:
+  - name: Projects
+  - name: Analysis
+  - name: Context
+  - name: Lifecycle
+  - name: Tickets
+  - name: Team
+  - name: Sprints
+  - name: Skills
+  - name: Usage
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /api/projects:
+    get:
+      tags: [Projects]
+      summary: List projects
+      responses:
+        '200':
+          description: Projects
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ProjectSummary' } } } }
+    post:
+      tags: [Projects]
+      summary: Register a repository as a project
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateProjectRequest' } } }
+      responses:
+        '201':
+          description: Created
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProjectDetail' } } }
+        '400': { $ref: '#/components/responses/Problem' }
+  /api/projects/{projectId}:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Projects]
+      summary: Project detail
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectDetail' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/projects/{projectId}/intake:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    put:
+      tags: [Projects]
+      summary: Save intake answers
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Intake' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectDetail' } } } }
+  /api/projects/{projectId}/mode:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    put:
+      tags: [Projects]
+      summary: Change build mode
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [mode], properties: { mode: { $ref: '#/components/schemas/BuildMode' } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ProjectDetail' } } } }
+  /api/projects/{projectId}/analysis:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    post:
+      tags: [Analysis]
+      summary: Queue an analysis job
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/AnalysisJob' } } } }
+    get:
+      tags: [Analysis]
+      summary: Latest analysis report
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AnalysisReport' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/analysis-jobs/{jobId}:
+    get:
+      tags: [Analysis]
+      summary: Job status
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AnalysisJob' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/projects/{projectId}/code-graph:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Analysis]
+      summary: Most central files, or the neighbors of one file
+      parameters:
+        - { name: path, in: query, required: false, schema: { type: string } }
+        - { name: top, in: query, required: false, schema: { type: integer, default: 10 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CodeGraphView' } } } }
+  /api/projects/{projectId}/context/preview:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    post:
+      tags: [Context]
+      summary: Generate context files without writing them
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ContextResult' } } } }
+  /api/projects/{projectId}/context/apply:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    post:
+      tags: [Context]
+      summary: Write context files into the repository and create the backlog
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ContextResult' } } } }
+  /api/projects/{projectId}/lifecycle:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Lifecycle]
+      summary: Current phase and gate checklist
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Lifecycle' } } } }
+  /api/projects/{projectId}/lifecycle/advance:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    post:
+      tags: [Lifecycle]
+      summary: Move to the next phase if the gate passes
+      responses:
+        '200': { description: Advanced, content: { application/json: { schema: { $ref: '#/components/schemas/Lifecycle' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/projects/{projectId}/gates/{gateId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+      - { name: gateId, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [Lifecycle]
+      summary: Mark a manual gate item done or not done
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [isDone], properties: { isDone: { type: boolean } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Lifecycle' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+  /api/projects/{projectId}/tickets:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Tickets]
+      summary: List tickets
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ticket' } } } } }
+    post:
+      tags: [Tickets]
+      summary: Create a ticket
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateTicketRequest' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }
+  /api/projects/{projectId}/next-task:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Tickets]
+      summary: Next ticket with mode-aware guidance
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/NextTask' } } } }
+  /api/tickets/{ticketId}/status:
+    parameters: [ { $ref: '#/components/parameters/TicketId' } ]
+    patch:
+      tags: [Tickets]
+      summary: Move a ticket; moving to InReview assigns a reviewer
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/TicketStatus' } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/StatusChangeResult' } } } }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/tickets/{ticketId}/sprint:
+    parameters: [ { $ref: '#/components/parameters/TicketId' } ]
+    put:
+      tags: [Sprints]
+      summary: Assign a ticket to a sprint (null to remove)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { sprintId: { type: [integer, 'null'] } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Ticket' } } } }
+  /api/tickets/{ticketId}/review:
+    parameters: [ { $ref: '#/components/parameters/TicketId' } ]
+    post:
+      tags: [Tickets]
+      summary: Run a skill-based review (host or server mode)
+      parameters:
+        - { name: skill, in: query, required: false, schema: { type: string } }
+        - { name: mode, in: query, required: false, schema: { type: string, enum: [host, server], default: host } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ReviewResult' } } } }
+  /api/projects/{projectId}/team:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Team]
+      summary: Team members with open review counts
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TeamMember' } } } } }
+    post:
+      tags: [Team]
+      summary: Add a team member
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateMemberRequest' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/TeamMember' } } } }
+  /api/projects/{projectId}/sprints:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Sprints]
+      summary: List sprints
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Sprint' } } } } }
+    post:
+      tags: [Sprints]
+      summary: Create a sprint
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateSprintRequest' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Sprint' } } } }
+  /api/projects/{projectId}/board:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Sprints]
+      summary: Board grouped by status (optionally one sprint)
+      parameters:
+        - { name: sprintId, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Board' } } } }
+  /api/projects/{projectId}/usage:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Usage]
+      summary: LLM token usage for the project
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Usage' } } } }
+  /api/skills:
+    get:
+      tags: [Skills]
+      summary: List skills
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Skill' } } } } }
+  /api/skills/{name}:
+    get:
+      tags: [Skills]
+      summary: Skill content (markdown)
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Skill' } } } }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    ProjectId: { name: projectId, in: path, required: true, schema: { type: integer } }
+    TicketId: { name: ticketId, in: path, required: true, schema: { type: integer } }
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      properties: { title: { type: string }, status: { type: integer }, detail: { type: string } }
+    Phase: { type: string, enum: [Discovery, Spec, Design, Build, Test, Deploy, Operate] }
+    BuildMode: { type: string, enum: [Autopilot, Guided, Manual] }
+    TicketStatus: { type: string, enum: [Todo, InProgress, InReview, Done] }
+    SkillArea: { type: string, enum: [Backend, Frontend, QA, Security, Design] }
+    CreateProjectRequest:
+      type: object
+      required: [name, repoPath]
+      properties: { name: { type: string }, repoPath: { type: string } }
+    Intake:
+      type: object
+      properties:
+        audience: { type: string }
+        coreJob: { type: string }
+        outOfScope: { type: string }
+        targetStack: { type: string }
+    ProjectSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        repoPath: { type: string }
+        phase: { $ref: '#/components/schemas/Phase' }
+        mode: { $ref: '#/components/schemas/BuildMode' }
+    ProjectDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProjectSummary'
+        - type: object
+          properties:
+            intake: { $ref: '#/components/schemas/Intake' }
+            hasAnalysis: { type: boolean }
+            ticketCount: { type: integer }
+    AnalysisJob:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: integer }
+        status: { type: string, enum: [Queued, Running, Done, Failed] }
+        error: { type: [string, 'null'] }
+    Finding:
+      type: object
+      properties:
+        area: { type: string, enum: [Structure, Quality, Security, Docs] }
+        severity: { type: string, enum: [Low, Medium, High] }
+        title: { type: string }
+        detail: { type: string }
+        filePath: { type: [string, 'null'] }
+    AnalysisReport:
+      type: object
+      properties:
+        createdAt: { type: string, format: date-time }
+        fileCount: { type: integer }
+        folderCount: { type: integer }
+        languages: { type: object, additionalProperties: { type: integer } }
+        hasTests: { type: boolean }
+        hasReadme: { type: boolean }
+        hasCi: { type: boolean }
+        hasGitignore: { type: boolean }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+    CodeNode:
+      type: object
+      properties: { path: { type: string }, language: { type: string }, fanIn: { type: integer }, fanOut: { type: integer } }
+    CodeGraphView:
+      type: object
+      properties:
+        focus: { type: [string, 'null'] }
+        nodes: { type: array, items: { $ref: '#/components/schemas/CodeNode' } }
+        imports: { type: array, items: { type: string }, description: Files the focus file imports }
+        importedBy: { type: array, items: { type: string }, description: Files that import the focus file }
+    ContextFile:
+      type: object
+      properties: { path: { type: string }, content: { type: string } }
+    ContextResult:
+      type: object
+      properties:
+        applied: { type: boolean }
+        usedLlm: { type: boolean }
+        files: { type: array, items: { $ref: '#/components/schemas/ContextFile' } }
+        ticketsCreated: { type: integer }
+    GateItem:
+      type: object
+      properties:
+        id: { type: integer }
+        phase: { $ref: '#/components/schemas/Phase' }
+        code: { type: string }
+        description: { type: string }
+        isAutomatic: { type: boolean }
+        isDone: { type: boolean }
+    Lifecycle:
+      type: object
+      properties:
+        phase: { $ref: '#/components/schemas/Phase' }
+        canAdvance: { type: boolean }
+        pending: { type: array, items: { type: string } }
+        gates: { type: array, items: { $ref: '#/components/schemas/GateItem' } }
+    Ticket:
+      type: object
+      properties:
+        id: { type: integer }
+        key: { type: string, example: T-3 }
+        title: { type: string }
+        description: { type: string }
+        phase: { $ref: '#/components/schemas/Phase' }
+        status: { $ref: '#/components/schemas/TicketStatus' }
+        requiredSkill: { $ref: '#/components/schemas/SkillArea' }
+        authorId: { type: [integer, 'null'] }
+        authorName: { type: [string, 'null'] }
+        reviewerId: { type: [integer, 'null'] }
+        reviewerName: { type: [string, 'null'] }
+        sprintId: { type: [integer, 'null'] }
+    CreateTicketRequest:
+      type: object
+      required: [title, phase, requiredSkill]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        phase: { $ref: '#/components/schemas/Phase' }
+        requiredSkill: { $ref: '#/components/schemas/SkillArea' }
+        authorId: { type: [integer, 'null'] }
+        sprintId: { type: [integer, 'null'] }
+    StatusChangeResult:
+      type: object
+      properties:
+        ticket: { $ref: '#/components/schemas/Ticket' }
+        message: { type: string }
+    NextTask:
+      type: object
+      properties:
+        ticket: { oneOf: [ { $ref: '#/components/schemas/Ticket' }, { type: 'null' } ] }
+        mode: { $ref: '#/components/schemas/BuildMode' }
+        guidance: { type: string }
+    ReviewResult:
+      type: object
+      properties:
+        mode: { type: string }
+        skill: { type: string }
+        checklist: { type: string }
+        context: { type: string }
+        findings: { type: [string, 'null'] }
+    TeamMember:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        skills: { type: array, items: { $ref: '#/components/schemas/SkillArea' } }
+        openReviews: { type: integer }
+    CreateMemberRequest:
+      type: object
+      required: [name, email, skills]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        skills: { type: array, items: { $ref: '#/components/schemas/SkillArea' } }
+    Sprint:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        goal: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+    CreateSprintRequest:
+      type: object
+      required: [name, startDate, endDate]
+      properties:
+        name: { type: string }
+        goal: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+    Board:
+      type: object
+      properties:
+        sprintId: { type: [integer, 'null'] }
+        columns:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { $ref: '#/components/schemas/TicketStatus' }
+              tickets: { type: array, items: { $ref: '#/components/schemas/Ticket' } }
+    Usage:
+      type: object
+      properties:
+        calls: { type: integer }
+        cacheHits: { type: integer }
+        inputTokens: { type: integer }
+        outputTokens: { type: integer }
+        byFeature: { type: array, items: { type: object, properties: { feature: { type: string }, calls: { type: integer }, tokens: { type: integer } } } }
+    Skill:
+      type: object
+      properties: { name: { type: string }, title: { type: string }, content: { type: string } }
