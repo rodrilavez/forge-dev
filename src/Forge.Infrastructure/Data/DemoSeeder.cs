@@ -15,6 +15,7 @@ public class DemoSeeder(ForgeDbContext db, ILogger<DemoSeeder> logger)
     public async Task SeedAsync(string samplePath, string workFolder, bool seedDemo, CancellationToken ct = default)
     {
         await db.Database.EnsureCreatedAsync(ct);
+        await UpgradeSchemaAsync(ct);
         if (!seedDemo || await db.Projects.AnyAsync(ct) || !Directory.Exists(samplePath)) return;
 
         var target = Path.Combine(workFolder, Path.GetFileName(samplePath.TrimEnd('/', '\\')));
@@ -37,6 +38,23 @@ public class DemoSeeder(ForgeDbContext db, ILogger<DemoSeeder> logger)
         });
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Seeded demo project at {Path}", target);
+    }
+
+    /// <summary>
+    /// EnsureCreated does not add tables to an existing database. Until we move to EF migrations (ADR 0002),
+    /// tables added after the first release are created here if missing.
+    /// </summary>
+    private async Task UpgradeSchemaAsync(CancellationToken ct)
+    {
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "ChatMessages" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_ChatMessages" PRIMARY KEY AUTOINCREMENT,
+                "ProjectId" INTEGER NOT NULL,
+                "Role" TEXT NOT NULL,
+                "Content" TEXT NOT NULL,
+                "CreatedAt" TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS "IX_ChatMessages_ProjectId" ON "ChatMessages" ("ProjectId");
+            """, ct);
     }
 
     private static void CopyDirectory(string source, string destination)

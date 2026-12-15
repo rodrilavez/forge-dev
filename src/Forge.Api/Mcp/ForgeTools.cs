@@ -83,6 +83,22 @@ public static class ForgeTools
     public static Task<string> AdvancePhase(LifecycleService lifecycle, [Description("Project id")] int projectId, CancellationToken ct) =>
         Run(() => lifecycle.AdvanceAsync(projectId, ct));
 
+    [McpServerTool(Name = "suggest_intake", ReadOnly = true), Description(
+        "Suggest the intake answers by reading the repository (README, manifests, languages, analysis). " +
+        "Show the suggestion to the human and save it with save_intake only after they confirm or correct it.")]
+    public static Task<string> SuggestIntake(IntakeSuggestionService intake, [Description("Project id")] int projectId, CancellationToken ct) =>
+        Run(() => intake.SuggestAsync(projectId, ct));
+
+    [McpServerTool(Name = "auto_setup"), Description(
+        "Automatic mode: analysis, intake (suggested if empty), context files + agent team + backlog, sprint, and advance phases. " +
+        "Set approveReviews=true ONLY if the human explicitly said they reviewed the generated spec and architecture; otherwise it stops at the review gate.")]
+    public static Task<string> AutoSetup(
+        AutoSetupService auto,
+        [Description("Project id")] int projectId,
+        [Description("True only with explicit human approval of the spec/architecture reviews")] bool approveReviews = false,
+        CancellationToken ct = default) =>
+        Run(() => auto.RunAsync(projectId, approveReviews, ct));
+
     [McpServerTool(Name = "get_next_task", ReadOnly = true), Description("Get the next ticket to work on in the current phase, with instructions adapted to the build mode (Autopilot, Guided, Manual).")]
     public static Task<string> GetNextTask(TicketService tickets, [Description("Project id")] int projectId, CancellationToken ct) =>
         Run(() => tickets.NextAsync(projectId, ct));

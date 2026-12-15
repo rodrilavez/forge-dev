@@ -18,6 +18,7 @@ public class ForgeDbContext(DbContextOptions<ForgeDbContext> options) : DbContex
     public DbSet<Sprint> Sprints => Set<Sprint>();
     public DbSet<LlmUsage> LlmUsages => Set<LlmUsage>();
     public DbSet<LlmCacheEntry> LlmCache => Set<LlmCacheEntry>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -59,5 +60,6 @@ public class ForgeDbContext(DbContextOptions<ForgeDbContext> options) : DbContex
 
         model.Entity<LlmCacheEntry>().HasKey(c => c.Hash);
         model.Entity<LlmUsage>().HasIndex(u => u.ProjectId);
+        model.Entity<ChatMessage>().HasIndex(m => m.ProjectId);
     }
 }

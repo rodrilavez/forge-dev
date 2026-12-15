@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Forge.Infrastructure.Services;
 
-public class ProjectService(ForgeDbContext db, LifecycleService lifecycle)
+public class ProjectService(ForgeDbContext db, LifecycleService lifecycle, Forge.Infrastructure.Llm.ILlmClient llm)
 {
     public async Task<List<ProjectSummaryDto>> ListAsync(CancellationToken ct = default) =>
         (await db.Projects.AsNoTracking().OrderBy(p => p.Id).ToListAsync(ct)).Select(p => p.ToSummary()).ToList();
@@ -17,7 +17,10 @@ public class ProjectService(ForgeDbContext db, LifecycleService lifecycle)
         var p = await FindAsync(id, ct);
         var hasAnalysis = await db.AnalysisReports.AnyAsync(r => r.ProjectId == id, ct);
         var tickets = await db.Tickets.CountAsync(t => t.ProjectId == id, ct);
-        return new ProjectDetailDto(p.Id, p.Name, p.RepoPath, p.Phase, p.Mode, p.ToIntake(), hasAnalysis, tickets);
+        var context = await db.GateItems.AnyAsync(g => g.ProjectId == id && g.Code == PhaseGates.Context && g.IsDone, ct);
+        var sprints = await db.Sprints.CountAsync(s => s.ProjectId == id, ct);
+        return new ProjectDetailDto(p.Id, p.Name, p.RepoPath, p.Phase, p.Mode, p.ToIntake(), hasAnalysis, tickets,
+            p.HasIntake, context, sprints, llm.IsConfigured);
     }
 
     public async Task<ProjectDetailDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default)

@@ -30,6 +30,9 @@ public static class ForgeEndpoints
         });
         projects.MapGet("/{projectId:int}", (int projectId, ProjectService s, CancellationToken ct) => s.GetAsync(projectId, ct));
         projects.MapPut("/{projectId:int}/intake", (int projectId, IntakeDto r, ProjectService s, CancellationToken ct) => s.SaveIntakeAsync(projectId, r, ct));
+        projects.MapPost("/{projectId:int}/intake/suggest", (int projectId, IntakeSuggestionService s, CancellationToken ct) => s.SuggestAsync(projectId, ct));
+        projects.MapPost("/{projectId:int}/auto-setup", (int projectId, bool? approveReviews, AutoSetupService s, CancellationToken ct) =>
+            s.RunAsync(projectId, approveReviews ?? false, ct));
         projects.MapPut("/{projectId:int}/mode", (int projectId, ModeRequest r, ProjectService s, CancellationToken ct) => s.SetModeAsync(projectId, r.Mode, ct));
 
         var analysis = api.MapGroup("/").WithTags("Analysis");
@@ -91,6 +94,15 @@ public static class ForgeEndpoints
         sprints.MapGet("/board", (int projectId, int? sprintId, SprintService s, CancellationToken ct) => s.BoardAsync(projectId, sprintId, ct));
 
         api.MapGet("/projects/{projectId:int}/usage", (int projectId, UsageService s, CancellationToken ct) => s.GetAsync(projectId, ct)).WithTags("Usage");
+
+        var chat = api.MapGroup("/projects/{projectId:int}/chat").WithTags("Chat");
+        chat.MapGet("/", (int projectId, ChatService s, CancellationToken ct) => s.HistoryAsync(projectId, ct));
+        chat.MapPost("/", (int projectId, ChatRequest r, ChatService s, CancellationToken ct) => s.SendAsync(projectId, r.Message, ct));
+        chat.MapDelete("/", async (int projectId, ChatService s, CancellationToken ct) =>
+        {
+            await s.ClearAsync(projectId, ct);
+            return Results.NoContent();
+        });
 
         var skills = api.MapGroup("/skills").WithTags("Skills");
         skills.MapGet("/", (SkillCatalog c) => c.List());

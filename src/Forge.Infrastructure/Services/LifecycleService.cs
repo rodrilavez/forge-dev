@@ -56,6 +56,14 @@ public class LifecycleService(ForgeDbContext db)
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Marks every manual item of a phase as done. Only called after an explicit human approval.</summary>
+    public async Task ApproveManualItemsAsync(int projectId, Forge.Core.Enums.Phase phase, CancellationToken ct = default)
+    {
+        var items = await db.GateItems.Where(g => g.ProjectId == projectId && g.Phase == phase && !g.IsAutomatic).ToListAsync(ct);
+        foreach (var item in items) item.IsDone = true;
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task RecalculateBuildGateAsync(int projectId, CancellationToken ct = default)
     {
         var tickets = await db.Tickets.AsNoTracking().Where(t => t.ProjectId == projectId).ToListAsync(ct);

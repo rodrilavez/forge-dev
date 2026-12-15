@@ -9,7 +9,7 @@ public record CreateProjectRequest(string Name, string RepoPath);
 public record IntakeDto(string? Audience, string? CoreJob, string? OutOfScope, string? TargetStack);
 public record ProjectSummaryDto(int Id, string Name, string RepoPath, Phase Phase, BuildMode Mode);
 public record ProjectDetailDto(int Id, string Name, string RepoPath, Phase Phase, BuildMode Mode,
-    IntakeDto Intake, bool HasAnalysis, int TicketCount);
+    IntakeDto Intake, bool HasAnalysis, int TicketCount, bool HasIntake, bool ContextGenerated, int SprintCount, bool LlmConfigured);
 
 public record AnalysisJobDto(Guid Id, int ProjectId, JobStatus Status, string? Error);
 public record FindingDto(FindingArea Area, Severity Severity, string Title, string Detail, string? FilePath);
@@ -45,3 +45,12 @@ public record FeatureUsageDto(string Feature, int Calls, int Tokens);
 public record UsageDto(int Calls, int CacheHits, int InputTokens, int OutputTokens, List<FeatureUsageDto> ByFeature, bool LlmConfigured);
 
 public record SkillDto(string Name, string Title, string Content);
+
+public record IntakeSuggestionDto(IntakeDto Intake, string Source, string Note);
+
+public record AutoStepDto(string Name, string Status, string Detail);
+public record AutoSetupResultDto(List<AutoStepDto> Steps, Phase Phase, List<string> Pending);
+
+public record ChatMessageDto(int Id, string Role, string Content, DateTime CreatedAt);
+public record ChatRequest(string Message);
+public record ChatReplyDto(bool Configured, ChatMessageDto? User, ChatMessageDto? Assistant, string? Notice);
