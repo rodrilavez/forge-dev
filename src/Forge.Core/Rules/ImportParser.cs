@@ -71,7 +71,7 @@ public static partial class ImportParser
     [GeneratedRegex("""(?:require|import)\(\s*['"]([^'"]+)['"]\s*\)""")]
     private static partial Regex JsRequireOrDynamic();
 
-    [GeneratedRegex(@"(?m)^\s*from\s+(\.*[\w\.]*)\s+import\s+\(?([\w\s,]+)")]
+    [GeneratedRegex(@"(?m)^[ \t]*from[ \t]+(\.*[\w\.]*)[ \t]+import[ \t]+\(?([\w \t,]+)")]
     private static partial Regex PythonFrom();
 
     [GeneratedRegex(@"(?m)^\s*import\s+([\w\.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w\.]+(?:\s+as\s+\w+)?)*)\s*$")]
