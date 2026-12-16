@@ -95,6 +95,10 @@ public static class ForgeEndpoints
 
         api.MapGet("/projects/{projectId:int}/usage", (int projectId, UsageService s, CancellationToken ct) => s.GetAsync(projectId, ct)).WithTags("Usage");
 
+        var review = api.MapGroup("/projects/{projectId:int}/review").WithTags("Review");
+        review.MapGet("/", (int projectId, ProjectReviewService s, CancellationToken ct) => s.GetAsync(projectId, ct));
+        review.MapPost("/report", (int projectId, ProjectReviewService s, CancellationToken ct) => s.WriteReportAsync(projectId, ct));
+
         var chat = api.MapGroup("/projects/{projectId:int}/chat").WithTags("Chat");
         chat.MapGet("/", (int projectId, ChatService s, CancellationToken ct) => s.HistoryAsync(projectId, ct));
         chat.MapPost("/", (int projectId, ChatRequest r, ChatService s, CancellationToken ct) => s.SendAsync(projectId, r.Message, ct));

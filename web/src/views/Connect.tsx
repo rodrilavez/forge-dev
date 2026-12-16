@@ -31,7 +31,7 @@ export function Connect({ project }: { project: ProjectDetail }) {
         Forge is also an MCP server. Any MCP client can call the same services the web app uses.
       </PageHead>
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', alignItems: 'start' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', alignItems: 'start' }}>
         <div className="card stack">
           <h2>Endpoint</h2>
           <code className="mono" style={{ color: 'var(--accent-soft)' }}>{endpoint}</code>

@@ -108,6 +108,13 @@ As a developer, I want a team of AI agents with clear roles that follows the lif
 - Each project has a chat with the AI. Answers are grounded in Forge's facts about the project; history is stored per project and can be cleared.
 - Without a server LLM, the chat explains how to configure it and stores nothing.
 
+### US-19 Final review
+- The last step of the flow shows a release review: findings resolved, still open and new since the first analysis (matched by title and file), tickets by status with their reviewers, and release checks (all Build tickets done, every done ticket reviewed, no High findings, tests, CI, README) with a verdict.
+- "Run final analysis" refreshes the comparison; "Write docs/review.md" saves the review as Markdown in the repository.
+
+### US-20 Responsive UI
+- At phone width the sidebar collapses into a menu, the stepper and the board scroll horizontally, and no page scrolls sideways.
+
 ## 5. Out of scope (MVP)
 Cloud deployment, authentication, real Jira sync, server-side autonomous agents (Forge executing agents itself), multi-provider model routing, cloning from URL.
 

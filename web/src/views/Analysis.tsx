@@ -65,7 +65,7 @@ export function Analysis({ project, onChanged }: { project: ProjectDetail; onCha
             <YesNo ok={r.hasGitignore} yes=".gitignore" no="No .gitignore" />
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', alignItems: 'start' }}>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', alignItems: 'start' }}>
             <div className="card">
               <h2>Findings ({r.findings.length})</h2>
               {r.findings.map((f, i) => (

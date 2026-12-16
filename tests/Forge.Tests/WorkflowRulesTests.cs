@@ -139,3 +139,44 @@ public class ModeGuidanceTests
         Assert.Equal(texts.Count, texts.Distinct().Count());
     }
 }
+
+public class ProjectReviewRulesTests
+{
+    private static Finding F(string title, string? path = null, Severity s = Severity.High) =>
+        new() { Title = title, Detail = "d", FilePath = path, Severity = s };
+
+    [Fact]
+    public void Compare_SplitsResolvedRemainingAndIntroduced()
+    {
+        var first = new List<Finding> { F("No tests found"), F("Hard-coded credential committed", "db.java"), F("No README") };
+        var latest = new List<Finding> { F("No README"), F("No CI pipeline") };
+
+        var (resolved, remaining, introduced) = ProjectReviewRules.Compare(first, latest);
+
+        Assert.Equal(["No tests found", "Hard-coded credential committed"], resolved.Select(f => f.Title));
+        Assert.Equal(["No README"], remaining.Select(f => f.Title));
+        Assert.Equal(["No CI pipeline"], introduced.Select(f => f.Title));
+    }
+
+    [Fact]
+    public void Checks_AreAllGreen_ForAShippableProject()
+    {
+        var report = new AnalysisReport { HasTests = true, HasCi = true, HasReadme = true, Findings = [F("Most central file", s: Severity.Low)] };
+        var tickets = new List<Ticket> { new() { Title = "t", Phase = Phase.Build, Status = TicketStatus.Done, ReviewerId = 1 } };
+
+        var checks = ProjectReviewRules.Checks(report, tickets);
+
+        Assert.All(checks, c => Assert.True(c.Passed, c.Name));
+    }
+
+    [Fact]
+    public void Checks_FlagHighFindingsAndUnreviewedWork()
+    {
+        var report = new AnalysisReport { HasTests = true, HasCi = true, HasReadme = true, Findings = [F("Hard-coded credential committed")] };
+        var tickets = new List<Ticket> { new() { Title = "t", Phase = Phase.Build, Status = TicketStatus.Done, ReviewerId = null } };
+
+        var failed = ProjectReviewRules.Checks(report, tickets).Where(c => !c.Passed).Select(c => c.Name).ToList();
+
+        Assert.Equal(["Every done ticket was reviewed", "No High severity findings"], failed);
+    }
+}

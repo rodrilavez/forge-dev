@@ -1,6 +1,6 @@
 import { PHASES, type ProjectDetail } from '../types'
 
-export type StepId = 'setup' | 'analysis' | 'context' | 'overview' | 'board'
+export type StepId = 'setup' | 'analysis' | 'context' | 'overview' | 'board' | 'review'
 
 export const STEPS: { id: StepId; label: string }[] = [
   { id: 'setup', label: 'Intake' },
@@ -8,6 +8,7 @@ export const STEPS: { id: StepId; label: string }[] = [
   { id: 'context', label: 'Context' },
   { id: 'overview', label: 'Gates' },
   { id: 'board', label: 'Sprint' },
+  { id: 'review', label: 'Review' },
 ]
 
 /** Whether each step is complete, derived from the project state the API returns. */
@@ -19,12 +20,15 @@ export function stepStatus(project: ProjectDetail): Record<StepId, { done: boole
     context: { done: project.contextGenerated, sub: project.contextGenerated ? 'Files + agents' : 'Spec & agents' },
     overview: { done: phaseIndex >= PHASES.indexOf('Build'), sub: `Phase: ${project.phase}` },
     board: { done: false, sub: `${project.ticketCount} tickets` },
+    review: { done: false, sub: 'Release check' },
   }
 }
 
 export function Stepper({ project, active, onSelect }: { project: ProjectDetail; active: StepId; onSelect: (s: StepId) => void }) {
   const status = stepStatus(project)
+  const done = STEPS.filter(s => status[s.id].done).length
   return (
+    <div>
     <nav className="stepper" aria-label="Workflow steps">
       {STEPS.map((s, i) => (
         <span key={s.id} style={{ display: 'contents' }}>
@@ -43,6 +47,10 @@ export function Stepper({ project, active, onSelect }: { project: ProjectDetail;
         </span>
       ))}
     </nav>
+    <div className="progress" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={done}>
+      <span style={{ width: `${(done / STEPS.length) * 100}%` }} />
+    </div>
+    </div>
   )
 }
 

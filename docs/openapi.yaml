@@ -78,6 +78,20 @@ paths:
         '200':
           description: Steps run and where the lifecycle stopped
           content: { application/json: { schema: { type: object, properties: { steps: { type: array, items: { type: object, properties: { name: { type: string }, status: { type: string, enum: [done, skipped, waiting] }, detail: { type: string } } } }, phase: { $ref: '#/components/schemas/Phase' }, pending: { type: array, items: { type: string } } } } } }
+  /api/projects/{projectId}/review:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    get:
+      tags: [Review]
+      summary: Final review (before/after findings, tickets, release checks, verdict)
+      responses:
+        '200': { description: OK }
+  /api/projects/{projectId}/review/report:
+    parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
+    post:
+      tags: [Review]
+      summary: Write the review as docs/review.md into the repository
+      responses:
+        '200': { description: Written }
   /api/projects/{projectId}/chat:
     parameters: [ { $ref: '#/components/parameters/ProjectId' } ]
     get:

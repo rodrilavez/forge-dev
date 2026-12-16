@@ -1,6 +1,6 @@
 import type {
   AnalysisJob, AnalysisReport, AutoSetupResult, ChatMessage, ChatReply, IntakeSuggestion, Board, BuildMode, CodeGraphView, ContextResult, Intake, Lifecycle, NextTask,
-  ProjectDetail, ProjectSummary, ReviewResult, SkillArea, Sprint, TeamMember, Ticket, TicketStatus, Usage, Phase,
+  ProjectDetail, ProjectReview, ProjectSummary, ReviewResult, SkillArea, Sprint, TeamMember, Ticket, TicketStatus, Usage, Phase,
 } from './types'
 
 /** Error with the ProblemDetails "detail" from the API, so the UI can show the real reason. */
@@ -79,6 +79,8 @@ export const api = {
   board: (id: number, sprintId: number | null) =>
     get<Board>(`/projects/${id}/board${sprintId ? `?sprintId=${sprintId}` : ''}`),
 
+  projectReview: (id: number) => get<ProjectReview>(`/projects/${id}/review`),
+  writeProjectReview: (id: number) => post<ProjectReview>(`/projects/${id}/review/report`),
   usage: (id: number) => get<Usage>(`/projects/${id}/usage`),
   skills: () => get<{ name: string; title: string; content: string }[]>('/skills'),
 }

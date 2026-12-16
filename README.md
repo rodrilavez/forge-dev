@@ -25,9 +25,11 @@ Claude/Cursor ──MCP /mcp───┘                                  │
 | Team & reviews | Members with skills. Moving a ticket to review assigns the reviewer: required skill → not the author → fewest open reviews → alphabetical. |
 | Sprint board | Sprints, Kanban by status, ticket workflow enforced (Todo → InProgress → InReview → Done). |
 | Agent team | Applying the context writes 6 subagents to `.claude/agents/` (Cursor and Claude Code run them): product-manager, architect, developer, qa-engineer, security-reviewer, code-reviewer. The `run_agent_team` MCP prompt runs one ticket through them. The developer writes code only in Autopilot; humans approve Done. |
-| Guided flow | Stepper Intake → Analysis → Context → Gates → Sprint with the current step below and Next buttons; opens on the first unfinished step. Light/dark theme. |
+| Guided flow | Stepper Intake → Analysis → Context → Gates → Sprint → Review with the current step below and Next buttons; opens on the first unfinished step. Light/dark theme. |
 | AI intake | Reads README, manifests (package.json, .csproj, pom.xml…), languages and findings to suggest the intake. LLM when configured, rules otherwise; the human reviews and saves. |
 | Automatic setup | One click: analysis → intake → context + agents + backlog → Sprint 1 → advance phases. Stops at human review gates unless the user explicitly approves them. Also the `auto_setup` MCP tool. |
+| Final review | Last stage: compares the first and latest analysis (resolved / still open / new findings), summarizes tickets and reviewers, and runs 6 release checks for a ship/no-ship verdict. Can write `docs/review.md` into the repo. MCP tool `get_project_review`. |
+| Responsive | Works on phones: collapsible menu, scrollable stepper and board. |
 | Project chat | Chat with the AI about one project, grounded in Forge's facts (intake, phase, findings, central files, tickets). Needs the server LLM. |
 | Skills | Markdown checklists in `skills/` (security, qa, design, backend, architecture), served over MCP as prompts — nothing to install on the client. |
 | Token accounting | Every LLM call logged (tokens, duration); identical prompts answered from a SHA-256 cache. |
@@ -60,7 +62,7 @@ Endpoint: `http://localhost:5080/mcp` (Streamable HTTP).
   ```
 - **Claude Code** — `claude mcp add --transport http forge http://localhost:5080/mcp` (keep the name `forge`: the generated agents allow `mcp__forge__*`). Prompts appear as `/mcp__forge__run_agent_team 1`.
 
-Tools: `list_projects`, `analyze_repo`, `get_analysis`, `query_code_graph`, `generate_context`, `suggest_intake`, `save_intake`, `auto_setup`, `advance_phase`, `get_next_task`, `list_tickets`, `update_task_status`, `get_lifecycle_status`, `run_review`. Prompts: `run_agent_team`, `load_skill`, `start_ticket`.
+Tools: `list_projects`, `analyze_repo`, `get_analysis`, `query_code_graph`, `generate_context`, `suggest_intake`, `save_intake`, `auto_setup`, `advance_phase`, `get_project_review`, `get_next_task`, `list_tickets`, `update_task_status`, `get_lifecycle_status`, `run_review`. Prompts: `run_agent_team`, `load_skill`, `start_ticket`.
 
 ### Run the agent team
 1. Apply the context files (web → Context files → Apply). This writes `.claude/agents/*.md` into your repo.

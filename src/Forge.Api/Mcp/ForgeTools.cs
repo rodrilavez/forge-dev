@@ -99,6 +99,12 @@ public static class ForgeTools
         CancellationToken ct = default) =>
         Run(() => auto.RunAsync(projectId, approveReviews, ct));
 
+    [McpServerTool(Name = "get_project_review", ReadOnly = true), Description(
+        "Final review of a project: findings resolved / still open / new since the first analysis, ticket summary, " +
+        "and release-readiness checks with a verdict. Run analyze_repo first to compare against the current code.")]
+    public static Task<string> GetProjectReview(ProjectReviewService review, [Description("Project id")] int projectId, CancellationToken ct) =>
+        Run(() => review.GetAsync(projectId, ct));
+
     [McpServerTool(Name = "get_next_task", ReadOnly = true), Description("Get the next ticket to work on in the current phase, with instructions adapted to the build mode (Autopilot, Guided, Manual).")]
     public static Task<string> GetNextTask(TicketService tickets, [Description("Project id")] int projectId, CancellationToken ct) =>
         Run(() => tickets.NextAsync(projectId, ct));

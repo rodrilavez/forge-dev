@@ -186,3 +186,29 @@ export interface Usage {
   byFeature: { feature: string; calls: number; tokens: number }[]
   llmConfigured: boolean
 }
+
+export interface ReviewFinding {
+  severity: 'Low' | 'Medium' | 'High'
+  title: string
+  filePath: string | null
+}
+
+export interface ProjectReview {
+  projectName: string
+  phase: Phase
+  mode: BuildMode
+  generatedAt: string
+  analysesRun: number
+  firstAnalysisAt: string | null
+  latestAnalysisAt: string | null
+  resolved: ReviewFinding[]
+  remaining: ReviewFinding[]
+  introduced: ReviewFinding[]
+  ticketsByStatus: Record<TicketStatus, number>
+  tickets: { key: string; title: string; status: TicketStatus; reviewer: string | null }[]
+  checks: { name: string; passed: boolean; detail: string }[]
+  totalTokens: number
+  checksPassed: number
+  ready: boolean
+  verdict: string
+}

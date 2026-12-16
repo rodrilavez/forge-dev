@@ -31,7 +31,7 @@ export function Team({ project }: { project: ProjectDetail }) {
       </PageHead>
       <ErrorAlert message={action.error ?? team.error} />
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', alignItems: 'start' }}>
         <div className="card">
           <h2>Members ({team.data?.length ?? 0})</h2>
           {team.data?.length === 0 && <div className="faint">No members yet.</div>}

@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IntakeSuggestionService>();
         services.AddScoped<AutoSetupService>();
         services.AddScoped<ChatService>();
+        services.AddScoped<ProjectReviewService>();
         services.AddScoped<DemoSeeder>();
         return services;
     }

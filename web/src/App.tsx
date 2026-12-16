@@ -9,6 +9,7 @@ import { Chat } from './views/Chat'
 import { Connect } from './views/Connect'
 import { Context } from './views/Context'
 import { Overview } from './views/Overview'
+import { Review } from './views/Review'
 import { Setup } from './views/Setup'
 import { Team } from './views/Team'
 import type { ProjectDetail } from './types'
@@ -41,6 +42,8 @@ export default function App() {
   const [adding, setAdding] = useState(false)
   const [autoOpen, setAutoOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(initialTheme)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const go = (v: View) => { setView(v); setMenuOpen(false); window.scrollTo({ top: 0 }) }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -71,18 +74,25 @@ export default function App() {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 20h16M6 16l6-12 6 12M9 11h6" />
-          </svg>
-          <div>Forge<small>AI Engineering Hub</small></div>
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
+        <div className="sidebar-top">
+          <div className="brand">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 20h16M6 16l6-12 6 12M9 11h6" />
+            </svg>
+            <div>Forge<small>AI Engineering Hub</small></div>
+          </div>
+          <button className="btn small menu-btn" aria-expanded={menuOpen} aria-controls="sidebar-body" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
         </div>
+
+        <div className="sidebar-body" id="sidebar-body">
 
         <div>
           <div className="nav-label">Project</div>
           <select aria-label="Project" style={{ width: '100%' }} value={projectId ?? ''}
-                  onChange={e => setProjectId(Number(e.target.value))}>
+                  onChange={e => { setProjectId(Number(e.target.value)); setMenuOpen(false) }}>
             {projects.data?.length === 0 && <option value="">No projects yet</option>}
             {projects.data?.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -90,7 +100,7 @@ export default function App() {
             {adding ? 'Cancel' : '+ Connect a repository'}
           </button>
           {adding && (
-            <AddProject onCreated={id => { setAdding(false); void projects.reload(); setProjectId(id); setView('setup') }} />
+            <AddProject onCreated={id => { setAdding(false); setMenuOpen(false); void projects.reload(); setProjectId(id); setView('setup') }} />
           )}
         </div>
 
@@ -98,7 +108,7 @@ export default function App() {
           <div className="nav-label">Tools</div>
           {TOOLS.map(t => (
             <button key={t.id} className={view === t.id ? 'active' : ''} aria-current={view === t.id ? 'page' : undefined}
-                    onClick={() => setView(t.id)}>
+                    onClick={() => go(t.id)}>
               {t.label}<span className="hint">{t.hint}</span>
             </button>
           ))}
@@ -117,6 +127,7 @@ export default function App() {
             <button className={theme === 'dark' ? 'active' : ''} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Dark</button>
           </div>
         </div>
+        </div>
       </aside>
 
       <main className="main">
@@ -127,16 +138,16 @@ export default function App() {
 
         {project && (
           <>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <div>
+            <div className="project-bar">
+              <div style={{ minWidth: 0 }}>
                 <div className="eyebrow">Project</div>
-                <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>{project.name}</div>
+                <div className="p-name">{project.name}</div>
               </div>
               <button className="btn primary" onClick={() => setAutoOpen(true)} title="Run every step up to a planned sprint">
                 Automatic setup
               </button>
             </div>
-            <Stepper project={project} active={isStep(view) ? view : ('' as StepId)} onSelect={setView} />
+            <Stepper project={project} active={isStep(view) ? view : ('' as StepId)} onSelect={go} />
           </>
         )}
 
@@ -145,15 +156,16 @@ export default function App() {
         {project && view === 'context' && <Context project={project} onChanged={refreshProject} />}
         {project && view === 'overview' && <Overview project={project} onChanged={refreshProject} />}
         {project && view === 'board' && <Board project={project} onChanged={refreshProject} />}
+        {project && view === 'review' && <Review project={project} onChanged={refreshProject} />}
         {project && view === 'chat' && <Chat project={project} />}
         {project && view === 'team' && <Team project={project} />}
         {project && view === 'connect' && <Connect project={project} />}
 
-        {project && isStep(view) && <StepFooter active={view} onSelect={setView} />}
+        {project && isStep(view) && <StepFooter active={view} onSelect={go} />}
 
         {project && autoOpen && (
           <AutoSetup project={project} onClose={() => { setAutoOpen(false); void refreshProject() }}
-                     onDone={reachedBuild => { setAutoOpen(false); void refreshProject(); setView(reachedBuild ? 'board' : 'overview') }} />
+                     onDone={reachedBuild => { setAutoOpen(false); void refreshProject(); go(reachedBuild ? 'board' : 'overview') }} />
         )}
       </main>
     </div>
